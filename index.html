@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>3D Kasımpatı Deneyimi</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Dancing+Script:wght@600;700&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- TOP HEADER & TITLE CARD -->
+  <header class="top-header">
+    <div class="title-card" id="title-card-btn" title="İsmi değiştirmek için tıklayın">
+      <div>
+        <span class="sparkle-icon">✦</span>
+        <span class="main-title" id="display-name">KASIMPATI</span>
+        <span class="sparkle-icon">✦</span>
+      </div>
+      <div class="sub-title" id="display-subtitle">Sonsuz Zarafetle Açan 3D Kasımpatı</div>
+    </div>
+  </header>
+
+  <!-- QUICK TOOLS (TOP RIGHT) -->
+  <div class="quick-tools">
+    <button class="icon-btn" id="btn-edit-name" title="İsmi Değiştir">✏️</button>
+    <button class="icon-btn active" id="btn-rotate" title="Otomatik Dönüş">↻</button>
+    <button class="icon-btn" id="btn-fullscreen" title="Tam Ekran">⛶</button>
+    <button class="icon-btn" id="btn-screenshot" title="HD Fotoğraf İndir">📸</button>
+    <button class="icon-btn" id="btn-share" title="Bu İsme Özel Linki Kopyala">🔗</button>
+    <button class="icon-btn" id="btn-note" title="Özel Mektup">💌</button>
+  </div>
+
+  <!-- BOTTOM DOCK CONTROLS -->
+  <div class="dock-container">
+    <div class="dock">
+      <!-- Color Palette Switcher -->
+      <div class="palette-bar" title="Renk Paletleri">
+        <div class="palette-dot" data-palette="purple" style="background: radial-gradient(circle, #b5179e, #380635);" title="Asil Mor"></div>
+        <div class="palette-dot active" data-palette="rose" style="background: radial-gradient(circle, #f72585, #4c0519);" title="Gül Pembesi"></div>
+        <div class="palette-dot" data-palette="gold" style="background: radial-gradient(circle, #f77f00, #582f0e);" title="Sonbahar Altını"></div>
+        <div class="palette-dot" data-palette="white" style="background: radial-gradient(circle, #ffffff, #a7c957);" title="İnci Beyazı"></div>
+        <div class="palette-dot" data-palette="neon" style="background: radial-gradient(circle, #00f5d4, #03071e);" title="Gece Parıltısı"></div>
+      </div>
+
+      <div style="width: 1px; height: 22px; background: rgba(255,255,255,0.15); margin: 0 4px;"></div>
+
+      <!-- Flower Bloom Trigger -->
+      <button class="dock-btn" id="btn-bloom">🌸 Yeniden Açtır</button>
+
+      <!-- Camera Presets -->
+      <button class="dock-btn cam-btn active" id="cam-general">Genel</button>
+      <button class="dock-btn cam-btn" id="cam-top">Spiral (Üst)</button>
+      <button class="dock-btn cam-btn" id="cam-profile">Profil</button>
+
+      <div style="width: 1px; height: 22px; background: rgba(255,255,255,0.15); margin: 0 4px;"></div>
+
+      <!-- Audio Music Toggle -->
+      <button class="dock-btn" id="btn-audio">🎵 Melodi: Çal</button>
+    </div>
+
+    <div class="hint-badge">
+      ✨ Çiçeği çevirmek için sürükleyin • Yakınlaşmak için kaydırın • Işıltı saçmak için ekrana tıklayın
+    </div>
+  </div>
+
+  <!-- ROMANTIC LETTER MODAL -->
+  <div class="modal-overlay" id="note-modal">
+    <div class="letter-card">
+      <button class="letter-close" id="modal-close">&times;</button>
+      <div class="letter-seal">🌸</div>
+      <div class="letter-header" id="letter-title">Sana Özel...</div>
+      <div class="letter-body" id="letter-body">
+        "Kasımpatı; sonbaharın en asil, en zarif çiçeğidir.<br><br>
+        Tüm doğa kışa hazırlanıp yaprak dökerken, o inadına en muhteşem renkleriyle açar ve etrafına ışık saçar.<br><br>
+        Tıpkı senin gibi... Varlığınla dünyayı güzelleştiren, her daim ışıldayan ve zarafetiyle hayran bırakan en nadide çiçeksin.<br><br>
+        Bu kasımpatı, senin için sonsuza dek solmadan açsın..."
+      </div>
+      <div class="letter-signature">Daima Sevgiyle ve Hayranlıkla ✨</div>
+      <div class="letter-actions">
+        <button class="letter-action-btn" id="btn-letter-share">🔗 Bu Özel Kasımpatıyı Paylaş</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WELCOME / NAME ENTRY MODAL -->
+  <div class="welcome-overlay open" id="welcome-modal">
+    <div class="welcome-card">
+      <button class="welcome-close-btn" id="welcome-close" title="Kapat" style="display: none;">&times;</button>
+      
+      <div class="welcome-badge" id="welcome-badge" style="display: none;">
+        <span>🌸 Sana Özel Bir Kasımpatı Hazırlandı</span>
+      </div>
+
+      <div class="welcome-flower-icon">
+        <span class="pulse-ring"></span>
+        <span class="flower-emoji">🌸</span>
+      </div>
+
+      <h1 class="welcome-title" id="welcome-title">Kasımpatı Bahçesi</h1>
+      <p class="welcome-subtitle" id="welcome-subtitle">
+        Kimin için sonsuza dek açacak özel bir kasımpatı oluşturmak istersiniz?
+      </p>
+
+      <form id="name-form" class="name-form" onsubmit="return false;">
+        <div class="input-group">
+          <label for="name-input" class="input-label">Kasımpatının Sahibi (İsim veya Hitap)</label>
+          <div class="input-wrapper">
+            <span class="input-icon">✨</span>
+            <input 
+              type="text" 
+              id="name-input" 
+              class="name-input" 
+              placeholder="Örn: Nihal, Sevgilim, Zeynep..." 
+              maxlength="28" 
+              autocomplete="off" 
+              autofocus 
+              required
+            />
+          </div>
+        </div>
+
+        <div class="palette-picker-section">
+          <div class="palette-picker-title">Sevdiği Renk Tonu:</div>
+          <div class="welcome-palettes" id="welcome-palettes">
+            <button type="button" class="palette-choice active" data-palette="rose" title="Gül Pembesi">
+              <span class="palette-choice-preview" style="background: radial-gradient(circle, #f72585, #4c0519);"></span>
+              <span class="palette-choice-name">Gül Pembesi</span>
+            </button>
+            <button type="button" class="palette-choice" data-palette="purple" title="Asil Mor">
+              <span class="palette-choice-preview" style="background: radial-gradient(circle, #b5179e, #380635);"></span>
+              <span class="palette-choice-name">Asil Mor</span>
+            </button>
+            <button type="button" class="palette-choice" data-palette="gold" title="Sonbahar Altını">
+              <span class="palette-choice-preview" style="background: radial-gradient(circle, #f77f00, #582f0e);"></span>
+              <span class="palette-choice-name">Sonbahar Altını</span>
+            </button>
+            <button type="button" class="palette-choice" data-palette="white" title="İnci Beyazı">
+              <span class="palette-choice-preview" style="background: radial-gradient(circle, #ffffff, #a7c957);"></span>
+              <span class="palette-choice-name">İnci Beyazı</span>
+            </button>
+            <button type="button" class="palette-choice" data-palette="neon" title="Gece Parıltısı">
+              <span class="palette-choice-preview" style="background: radial-gradient(circle, #00f5d4, #03071e);"></span>
+              <span class="palette-choice-name">Gece Parıltısı</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="music-option-row">
+          <label class="music-checkbox-label">
+            <input type="checkbox" id="welcome-music-check" checked>
+            <span class="custom-check"></span>
+            <span>🎵 Huzur veren melodisiyle başlasın</span>
+          </label>
+        </div>
+
+        <button type="submit" class="welcome-submit-btn" id="btn-submit-name">
+          <span class="btn-text" id="btn-submit-text">Sana Özel Kasımpatını Açtır</span>
+          <span class="btn-sparkle">🌸✨</span>
+        </button>
+      </form>
+
+      <div class="welcome-quote">
+        "Kasımpatı; sonbaharın en asil çiçeği, sevginin ve sadakatin ebedi simgesidir."
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-message" id="app-toast"></div>
+
+  <!-- Local Offline-First Scripts (Directly executable without server) -->
+  <script src="libs/three.min.js"></script>
+  <script src="libs/OrbitControls.js"></script>
+  <script src="libs/EffectComposer.js"></script>
+  <script src="libs/RenderPass.js"></script>
+  <script src="libs/ShaderPass.js"></script>
+  <script src="libs/CopyShader.js"></script>
+  <script src="libs/LuminosityHighPassShader.js"></script>
+  <script src="libs/UnrealBloomPass.js"></script>
+
+  <!-- Application Logic -->
+  <script src="audio.js"></script>
+  <script src="flower.js"></script>
+  <script src="main.js"></script>
+
+</body>
+</html>
